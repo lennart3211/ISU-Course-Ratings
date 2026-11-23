@@ -182,3 +182,31 @@ a.button {
 a.button:hover {
     filter: brightness(0.9);
 }
+
+/* Menu items: links and form buttons look identical */
+#account-menu form {
+    display: block;
+    margin: 0;
+}
+
+#account-menu a,
+#account-menu button {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 1rem;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    color: var(--text);
+    background: none;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+#account-menu a:hover,
+#account-menu button:hover {
+    background: var(--bg);
+    color: var(--red);
+    filter: none;
+}

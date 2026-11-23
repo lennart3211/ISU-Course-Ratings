@@ -13,8 +13,8 @@
         <div id="account-menu" popover>
             {% if user.is_authenticated %}
             <a href="/account/">Account</a>
-            <a href="/api/logout">Logout</a>
-            <a href="/api/account/delete">Delete</a>
+            <form method="post" action="/api/account/logout/">{% csrf_token %}<button>Logout</button></form>
+            <form method="post" action="/api/account/delete/">{% csrf_token %}<button>Delete</button></form>
             {% else %}
             <a href="/register/">Register</a>
             <a href="/login/">Login</a>
