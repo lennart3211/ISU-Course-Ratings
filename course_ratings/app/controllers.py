@@ -80,8 +80,12 @@ class AuthController:
         return redirect("login")
 
     def editAccount(self, request):
-        request.user.username = request.POST.get("username")
-        request.user.email = request.POST.get("email")
+        username = request.POST.get("username")
+        email = request.POST.get("email")
+        if username:
+            request.user.username = username
+        if email:
+            request.user.email = email
         request.user.save()
         messages.success(request, "Updated")
         return redirect("home")

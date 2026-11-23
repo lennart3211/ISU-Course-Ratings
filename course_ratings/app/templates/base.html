@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ISU Course Ratings{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'app/style.css' %}">
+</head>
+<body>
+    <header>
+        <h1><a href="/">ISU Course Ratings</a></h1>
+        <button popovertarget="account-menu">Account</button>
+        <div id="account-menu" popover>
+            {% if user.is_authenticated %}
+            <a href="/account/">Account</a>
+            <a href="/api/logout">Logout</a>
+            <a href="/api/account/delete">Delete</a>
+            {% else %}
+            <a href="/register/">Register</a>
+            <a href="/login/">Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% for message in messages %}
+        <p class="message">{{ message }}</p>
+    {% endfor %}
+
+    <main class="{% block main_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

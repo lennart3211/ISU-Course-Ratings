@@ -21,3 +21,9 @@ def register(request):
 
 def login(request):
     return render(request, 'app/login.html')
+
+def edit_account(request):
+    return render(request, 'app/edit_account.html')
+
+def account(request):
+    return render(request, 'app/account.html')

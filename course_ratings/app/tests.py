@@ -28,3 +28,4 @@ class AuthControllerLoginTests(TestCase):
         request = self._build_request("user", "wrong-password")
         self.authController.login(request)
         self.assertFalse(request.user.is_authenticated)
+
