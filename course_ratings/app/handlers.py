@@ -7,7 +7,7 @@ from django.core.validators import validate_email
 from django.db import IntegrityError
 
 
-class AuthHandler:
+class UserHandler:
     def login(self, username: str, password: str) -> User | None:
         """Returns the user if the credentials are correct, otherwise None."""
         return authenticate(username=username, password=password)
@@ -45,7 +45,7 @@ class AuthHandler:
         errors = self._validateNewPassword(password, user)
         if errors:
             raise ValidationError(errors)
-        user.password = self.hashPassword(password)
+        user.set_password(password)
         user.save()
 
     def _validateDetails(self, username: str, email: str, user: User | None = None) -> list[str]:
