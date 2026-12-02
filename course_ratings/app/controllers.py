@@ -59,7 +59,7 @@ class CourseController:
         pass
 
 
-class AuthController:
+class UserController:
     def __init__(self):
         self.authHandler = AuthHandler()
 
@@ -82,7 +82,7 @@ class AuthController:
     def logout(self, request):
         if request.method != "POST":
             return redirect("home")
-        self.authHandler.logout(request.user)
+        # self.authHandler.logout(request.user)
         auth_logout(request)
         messages.info(request, "Logged out.")
         return redirect("home")
