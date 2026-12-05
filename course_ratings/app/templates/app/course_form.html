@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if course %}Edit{% else %}Add{% endif %} course - ISU Course Ratings{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'app/courses.css' %}">
+<h2>{% if course %}Edit {{ course.catalogNumber }}{% else %}Add a course{% endif %}</h2>
+<form class="stacked" method="post" action="{% if course %}{% url 'course-edit' course.courseID %}{% else %}{% url 'course-upload' %}{% endif %}">
+    {% csrf_token %}
+    <label>Catalog number<input type="text" name="catalogNumber" value="{{ course.catalogNumber|default:'' }}" placeholder="e.g. IT 326" required></label>
+    <label>Course title<input type="text" name="title" value="{{ course.title|default:'' }}" required></label>
+    <label>Department
+        <select name="department" required>
+            <option value="">Pick a department</option>
+            {% for d in departments %}
+            <option value="{{ d.pk }}" {% if course.department_id == d.pk %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Level
+        <select name="level">
+            {% for value, label in levels %}
+            <option value="{{ value }}" {% if course.level == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Credits<input type="number" name="credits" min="0" value="{{ course.credits|default:3 }}"></label>
+    <label>Description<textarea name="description">{{ course.description|default:'' }}</textarea></label>
+    <button type="submit">{% if course %}Save changes{% else %}Add course{% endif %}</button>
+</form>
+<p class="form-footer"><a href="{% if course %}{% url 'course-detail' course.courseID %}{% else %}{% url 'course-search' %}{% endif %}">Cancel</a></p>
+{% endblock %}

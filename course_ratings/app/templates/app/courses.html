@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Courses - ISU Course Ratings{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'app/courses.css' %}">
+<nav class="course-nav">
+    <a href="{% url 'course-search' %}">All courses</a>
+    <a href="{% url 'course-sort' %}">Top rated</a>
+    <a href="{% url 'saved-courses' %}">My saved courses</a>
+    {% if user.is_staff %}<a href="{% url 'course-upload' %}">+ Add a course</a>{% endif %}
+</nav>
+
+<div class="tools">
+    <form method="get" action="{% url 'course-search' %}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by name or number, e.g. IT 326">
+        <button type="submit">Search</button>
+    </form>
+    <form method="get" action="{% url 'course-filter' %}">
+        <select name="department" aria-label="Department">
+            <option value="">Pick a department</option>
+            {% for d in departments %}
+            <option value="{{ d.pk }}" {% if selectedDepartment == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+    <div class="row muted">Sort by rating:
+        <a href="{% url 'course-sort' %}">highest first</a> ·
+        <a href="{% url 'course-sort' %}?order=asc">lowest first</a>
+    </div>
+</div>
+
+<h2>{{ heading }}</h2>
+<p class="muted">{{ total }} course{{ total|pluralize }}</p>
+<ul class="course-list">
+    {% for course in page %}
+    <li>
+        <a href="{% url 'course-detail' course.courseID %}"><strong>{{ course.catalogNumber }}</strong>: {{ course.title }}</a>
+        <div class="meta">
+            {{ course.department.name }} · {{ course.get_level_display }} · {{ course.credits }} credit{{ course.credits|pluralize }} ·
+            {% if course.averageRating %}<span class="stars">★ {{ course.averageRating|floatformat:1 }}</span>{% else %}not rated yet{% endif %}
+        </div>
+    </li>
+    {% empty %}
+    <li>No courses found.</li>
+    {% endfor %}
+</ul>
+{% if page.paginator.num_pages > 1 %}
+<div class="pager">
+    {% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">← Previous</a>{% else %}<span></span>{% endif %}
+    <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">Next →</a>{% else %}<span></span>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

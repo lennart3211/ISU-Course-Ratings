@@ -5,10 +5,19 @@
     <title>{% block title %}ISU Course Ratings{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'app/style.css' %}">
+    <link rel="stylesheet" href="{% static 'app/courses.css' %}">
 </head>
 <body>
     <header>
         <h1><a href="/">ISU Course Ratings</a></h1>
+        {% if user.is_authenticated %}
+        <nav class="site-nav">
+            <a href="/browse/">Browse</a>
+            <a href="/browse/top-rated/">Top rated</a>
+            <a href="/saved/">Saved</a>
+            {% if user.is_staff %}<a href="/course/new/">Add course</a>{% endif %}
+        </nav>
+        {% endif %}
         <button popovertarget="account-menu">Account</button>
         <div id="account-menu" popover>
             {% if user.is_authenticated %}

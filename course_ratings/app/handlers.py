@@ -69,3 +69,4 @@ class UserHandler:
             return []
         except ValidationError as e:
             return list(e.messages)
+AuthHandler = UserHandler

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ course.catalogNumber }} - ISU Course Ratings{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'app/courses.css' %}">
+<nav class="course-nav">
+    <a href="{% url 'course-search' %}">← All courses</a>
+    <a href="{% url 'saved-courses' %}">My saved courses</a>
+</nav>
+
+<h2>{{ course.catalogNumber }}: {{ course.title }}</h2>
+<p class="muted">{{ course.department.name }} · {{ course.get_level_display }} · {{ course.credits }} credit{{ course.credits|pluralize }}</p>
+<p>
+    {% if course.averageRating %}<span class="stars">★ {{ course.averageRating|floatformat:1 }} / 5</span>
+    <span class="muted">from {{ reviews|length }} review{{ reviews|length|pluralize }}</span>
+    {% else %}<span class="muted">No ratings yet. Be the first!</span>{% endif %}
+</p>
+<p>{{ course.description }}</p>
+
+<div class="row">
+    {% if isSaved %}<span class="muted">✓ Saved</span>{% else %}
+    <form class="inline" method="post" action="{% url 'course-save' course.courseID %}">{% csrf_token %}<button>Save course</button></form>
+    {% endif %}
+    {% if user.is_staff %}
+    <a href="{% url 'course-edit' course.courseID %}">Edit course</a>
+    <form class="inline danger" method="post" action="{% url 'course-delete' course.courseID %}"
+          onsubmit="return confirm('Delete this course and all of its reviews?');">{% csrf_token %}<button class="small">Delete course</button></form>
+    {% endif %}
+</div>
+
+<section class="box">
+    <h3>Course materials</h3>
+    {% for link in links %}
+    <div><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a> <span class="muted">({{ link.get_type_display }})</span></div>
+    {% empty %}
+    <p class="muted">No material links yet.</p>
+    {% endfor %}
+    {% if user.is_staff %}
+    <form class="stacked" method="post" action="{% url 'link-add' course.courseID %}" style="margin-top:0.75rem">
+        {% csrf_token %}
+        <label>Link<input type="url" name="url" placeholder="https://..." required></label>
+        <label>Title<input type="text" name="title" placeholder="e.g. Course textbook"></label>
+        <label>Type<select name="type">{% for value, label in materialTypes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+        <button>Add link</button>
+    </form>
+    {% endif %}
+</section>
+
+<section class="box">
+    {% if myReview %}
+    <h3>Your review</h3>
+    <form class="stacked" method="post" action="{% url 'review-edit' myReview.reviewID %}">
+        {% csrf_token %}
+        <div class="score-pick">{% for n in "12345" %}<label><input type="radio" name="score" value="{{ n }}" {% if myReview.score|stringformat:"s" == n %}checked{% endif %} required> {{ n }}★</label>{% endfor %}</div>
+        <label>Comment (optional)<textarea name="text">{{ myReview.text }}</textarea></label>
+        <button>Update review</button>
+    </form>
+    <form class="inline danger" method="post" action="{% url 'review-delete' myReview.reviewID %}" style="margin-top:0.5rem">{% csrf_token %}<button class="small">Delete my review</button></form>
+    {% else %}
+    <h3>Rate this course</h3>
+    <form class="stacked" method="post" action="{% url 'review-create' course.courseID %}">
+        {% csrf_token %}
+        <div class="score-pick">{% for n in "12345" %}<label><input type="radio" name="score" value="{{ n }}" required> {{ n }}★</label>{% endfor %}</div>
+        <label>Comment (optional)<textarea name="text" placeholder="How was the workload? Would you recommend it?"></textarea></label>
+        <button>Post review</button>
+    </form>
+    {% endif %}
+</section>
+
+<h3>Reviews</h3>
+<div class="row muted">Sort:
+    {% if sortByScore %}<a href="?">newest</a> · <strong>most helpful</strong>{% else %}<strong>newest</strong> · <a href="?sort=helpful">most helpful</a>{% endif %}
+</div>
+{% for review in reviews %}
+<article class="review">
+    <header>
+        <span class="stars">{% for n in "12345" %}{% if forloop.counter <= review.score %}★{% else %}☆{% endif %}{% endfor %}</span>
+        <strong>{{ review.user.username }}</strong>
+        <span class="muted">{{ review.date|date:"M j, Y" }}{% if review.editedAt %} (edited){% endif %}</span>
+    </header>
+    {% if review.text %}<p>{{ review.text|linebreaksbr }}</p>{% else %}<p class="muted">Rating only, no comment.</p>{% endif %}
+    <div class="row">
+        <span class="muted">Helpfulness: {{ review.getHelpfulnessScore }}</span>
+        {% if review.user_id != user.pk and review.reviewID not in votedOn %}
+        <form class="inline" method="post" action="{% url 'review-vote' review.reviewID %}">{% csrf_token %}
+            <button class="plain" name="isHelpful" value="yes">👍 Helpful</button>
+            <button class="plain" name="isHelpful" value="no">👎 Not helpful</button>
+        </form>
+        {% elif review.reviewID in votedOn %}<span class="muted">You voted</span>{% endif %}
+        {% if user.is_staff and review.user_id != user.pk %}
+        <form class="inline danger" method="post" action="{% url 'review-delete' review.reviewID %}">{% csrf_token %}<button class="small">Remove (admin)</button></form>
+        {% endif %}
+    </div>
+    <div class="replies">
+        {% for reply in review.replies.all %}
+        <div class="reply">
+            <strong>{{ reply.user.username }}</strong>: {{ reply.text }}
+            <span class="muted">{{ reply.date|date:"M j" }}</span>
+            {% if reply.user_id == user.pk or user.is_staff %}
+            <form class="inline danger" method="post" action="{% url 'reply-delete' reply.replyID %}">{% csrf_token %}<button class="small">Delete</button></form>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <form class="inline" method="post" action="{% url 'review-reply' review.reviewID %}" style="margin-top:0.4rem">{% csrf_token %}
+            <input type="text" name="text" placeholder="Write a reply" required>
+            <button class="small">Reply</button>
+        </form>
+    </div>
+</article>
+{% empty %}
+<p class="muted">No reviews yet.</p>
+{% endfor %}
+{% endblock %}

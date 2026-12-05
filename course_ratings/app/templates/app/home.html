@@ -2,4 +2,9 @@
 
 {% block content %}
     <p>Find and rate courses at Illinois State University</p>
+    {% if user.is_authenticated %}
+    <a href="/browse/" class="button">Browse courses</a>
+    {% else %}
+    <a href="/login/" class="button">Log in to browse courses</a>
+    {% endif %}
 {% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Saved courses - ISU Course Ratings{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'app/courses.css' %}">
+<nav class="course-nav"><a href="{% url 'course-search' %}">← All courses</a></nav>
+<h2>My saved courses</h2>
+<ul class="course-list">
+    {% for course in courses %}
+    <li>
+        <a href="{% url 'course-detail' course.courseID %}"><strong>{{ course.catalogNumber }}</strong>: {{ course.title }}</a>
+        <div class="meta">{{ course.department.name }} ·
+            {% if course.averageRating %}<span class="stars">★ {{ course.averageRating|floatformat:1 }}</span>{% else %}not rated yet{% endif %}</div>
+    </li>
+    {% empty %}
+    <li>You haven't saved any courses yet. Open a course and click "Save course".</li>
+    {% endfor %}
+</ul>
+{% endblock %}
